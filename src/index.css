@@ -1,17 +1,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 @import "tailwindcss";
 
+:root {
+  --theme-midnight: #0B0C10;
+  --theme-midnight-light: #1F2833;
+  --theme-ivory: #FFFFF0;
+  --theme-ivory-muted: #EAE7DC;
+  --theme-gold: #D4AF37;
+  --theme-gold-light: #F3E5AB;
+  --theme-gold-dark: #AA8C2C;
+  --theme-bg-opacity: rgba(11, 12, 16, 0.8);
+}
+
+.theme-light {
+  --theme-midnight: #6ab0db; /* Sky blue background based on screenshot */
+  --theme-midnight-light: #a4d2f0;
+  --theme-ivory: #0B0C10; /* Dark text for light mode */
+  --theme-ivory-muted: #1F2833;
+  --theme-gold: #D4AF37;
+  --theme-gold-light: #D4AF37; /* Keeping gold gold */
+  --theme-gold-dark: #AA8C2C;
+  --theme-bg-opacity: rgba(255, 255, 255, 0.5);
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", ui-serif, Georgia, serif;
   
-  --color-midnight: #0B0C10;
-  --color-midnight-light: #1F2833;
-  --color-ivory: #FFFFF0;
-  --color-ivory-muted: #EAE7DC;
-  --color-gold: #D4AF37;
-  --color-gold-light: #F3E5AB;
-  --color-gold-dark: #AA8C2C;
+  --color-midnight: var(--theme-midnight);
+  --color-midnight-light: var(--theme-midnight-light);
+  --color-ivory: var(--theme-ivory);
+  --color-ivory-muted: var(--theme-ivory-muted);
+  --color-gold: var(--theme-gold);
+  --color-gold-light: var(--theme-gold-light);
+  --color-gold-dark: var(--theme-gold-dark);
 }
 
 body {
@@ -19,6 +41,15 @@ body {
   color: var(--color-ivory);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+body.theme-light {
+  background-image: linear-gradient(to bottom, #4cb8c4, #3cd3ad);
+  background-image: url('https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?q=80&w=2000');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -26,7 +57,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .glass-panel {
-  background: rgba(11, 12, 16, 0.8);
+  background: var(--theme-bg-opacity);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }

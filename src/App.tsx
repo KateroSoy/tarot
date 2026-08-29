@@ -9,17 +9,30 @@ import { Profile } from './screens/Profile';
 import { Paywall } from './screens/Paywall';
 import { DailyPull } from './screens/DailyPull';
 import { SpreadReading } from './screens/SpreadReading';
+import { Login } from './screens/Login';
+import { AuthGuard } from './components/AuthGuard';
 
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/paywall" element={<Paywall />} />
-          <Route path="/daily-pull" element={<DailyPull />} />
-          <Route path="/read/:spreadId" element={<SpreadReading />} />
-          <Route path="/" element={<Layout />}>
+          <Route path="/login" element={<Login />} />
+          
+          <Route path="/onboarding" element={
+            <AuthGuard><Onboarding /></AuthGuard>
+          } />
+          <Route path="/paywall" element={
+            <AuthGuard><Paywall /></AuthGuard>
+          } />
+          <Route path="/daily-pull" element={
+            <AuthGuard><DailyPull /></AuthGuard>
+          } />
+          <Route path="/read/:spreadId" element={
+            <AuthGuard><SpreadReading /></AuthGuard>
+          } />
+          
+          <Route path="/" element={<AuthGuard><Layout /></AuthGuard>}>
             <Route index element={<Home />} />
             <Route path="read" element={<Read />} />
             <Route path="journal" element={<Journal />} />

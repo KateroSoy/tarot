@@ -2,11 +2,16 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { Settings, Bell, Shield, Star, ChevronRight } from 'lucide-react';
+import { Settings, Bell, Shield, Star, ChevronRight, LogOut } from 'lucide-react';
 
 export const Profile = () => {
-  const { state } = useApp();
+  const { state, toggleTheme, logout } = useApp();
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div className="px-6 pt-16 pb-32 max-w-md mx-auto">
@@ -39,9 +44,20 @@ export const Profile = () => {
         <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <MenuItem icon={<Bell size={20} />} label="Pengingat Harian" value="08:00" />
           <div className="h-px bg-white/5 ml-12"></div>
-          <MenuItem icon={<Settings size={20} />} label="Tema Aplikasi" value="Mistik Gelap" />
+          <MenuItem 
+            icon={<Settings size={20} />} 
+            label="Tema Aplikasi" 
+            value={state.theme === 'dark' ? 'Mistik Gelap' : 'Langit Cerah'} 
+            onClick={toggleTheme}
+          />
           <div className="h-px bg-white/5 ml-12"></div>
           <MenuItem icon={<Shield size={20} />} label="Privasi & Data" />
+          <div className="h-px bg-white/5 ml-12"></div>
+          <MenuItem 
+            icon={<LogOut size={20} className="text-red-400" />} 
+            label="Kunci Aplikasi (Keluar)" 
+            onClick={handleLogout}
+          />
         </div>
       </div>
 
@@ -52,8 +68,8 @@ export const Profile = () => {
   );
 };
 
-const MenuItem = ({ icon, label, value }: { icon: React.ReactNode, label: string, value?: string }) => (
-  <div className="flex items-center justify-between p-4 hover:bg-white/5 cursor-pointer transition-colors">
+const MenuItem = ({ icon, label, value, onClick }: { icon: React.ReactNode, label: string, value?: string, onClick?: () => void }) => (
+  <div className="flex items-center justify-between p-4 hover:bg-white/5 cursor-pointer transition-colors" onClick={onClick}>
     <div className="flex items-center text-ivory">
       <span className="text-ivory-muted mr-4">{icon}</span>
       <span className="font-medium">{label}</span>

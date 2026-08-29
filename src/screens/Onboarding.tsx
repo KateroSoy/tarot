@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { Sparkles, Moon, Sun, Heart, Focus, ShieldCheck } from 'lucide-react';
+import { Sparkles, Moon, Sun, Heart, Focus, ShieldCheck, UserCircle, Users } from 'lucide-react';
 
 const VIBES = [
   { id: 'Tenang', icon: <Moon size={20} /> },
@@ -16,13 +16,14 @@ export const Onboarding = () => {
   const [step, setStep] = useState(0);
   const [vibe, setVibe] = useState('Tenang');
   const [zodiac, setZodiac] = useState('');
-  const { completeOnboarding } = useApp();
+  const [role, setRole] = useState<'reader' | 'querent'>('querent');
+  const { state, completeOnboarding, setTheme } = useApp();
   const navigate = useNavigate();
 
   const handleNext = () => {
-    if (step < 2) setStep(step + 1);
+    if (step < 4) setStep(step + 1);
     else {
-      completeOnboarding(vibe, zodiac);
+      completeOnboarding(role, vibe, zodiac);
       navigate('/');
     }
   };
@@ -38,6 +39,32 @@ export const Onboarding = () => {
       <button onClick={handleNext} className="w-full max-w-xs py-4 rounded-full bg-ivory text-midnight font-medium text-lg hover:bg-gold-light transition-colors">
         Mulai Perjalanan
       </button>
+    </motion.div>,
+
+    // Step 1: Role Selection
+    <motion.div key="step1" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="flex flex-col items-center text-center px-6 w-full max-w-md">
+      <h2 className="text-3xl font-serif mb-2">Pilih Peran Anda</h2>
+      <p className="text-ivory-muted/80 mb-8">Bagaimana Anda akan menggunakan aplikasi ini?</p>
+      
+      <div className="flex flex-col space-y-4 w-full mb-12">
+        <button 
+          onClick={() => { setRole('reader'); handleNext(); }}
+          className="flex flex-col items-center p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+        >
+          <UserCircle size={32} className="text-gold-light mb-3" />
+          <span className="font-medium text-lg mb-1">Tarot Reader</span>
+          <span className="text-sm text-ivory-muted/70">Saya membaca kartu untuk klien (Orang yang meramal).</span>
+        </button>
+        
+        <button 
+          onClick={() => { setRole('querent'); handleNext(); }}
+          className="flex flex-col items-center p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+        >
+          <Users size={32} className="text-gold-light mb-3" />
+          <span className="font-medium text-lg mb-1">Querent / Client</span>
+          <span className="text-sm text-ivory-muted/70">Saya ingin dibacakan kartu tarot untuk diri saya.</span>
+        </button>
+      </div>
     </motion.div>,
 
     // Step 1: Vibe
@@ -70,6 +97,38 @@ export const Onboarding = () => {
       <p className="text-ivory-muted/80 mb-8 leading-relaxed">Pembacaan dan entri jurnal Anda tetap pribadi di perangkat Anda. Tarot adalah alat untuk refleksi diri dan hiburan, bukan pengganti saran profesional.</p>
       <button onClick={handleNext} className="w-full py-4 rounded-full bg-ivory text-midnight font-medium text-lg hover:bg-gold-light transition-colors">
         Saya Mengerti
+      </button>
+    </motion.div>,
+
+    // Step 3: Theme Selection
+    <motion.div key="step3" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="flex flex-col items-center text-center px-6 w-full max-w-md">
+      <h2 className="text-3xl font-serif mb-2">Pilih Tema Anda</h2>
+      <p className="text-ivory-muted/80 mb-8">Anda dapat mengubah ini kapan saja di pengaturan.</p>
+      
+      <div className="grid grid-cols-2 gap-4 w-full mb-12">
+        <button 
+          onClick={() => setTheme('dark')}
+          className={`flex flex-col items-center justify-center p-6 rounded-2xl border transition-all ${state.theme === 'dark' ? 'border-gold bg-gold/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
+        >
+          <div className="w-12 h-12 rounded-full bg-midnight border border-white/20 flex items-center justify-center mb-4">
+            <Moon className="text-ivory" size={20} />
+          </div>
+          <span className="font-medium text-ivory">Mistik Gelap</span>
+        </button>
+
+        <button 
+          onClick={() => setTheme('light')}
+          className={`flex flex-col items-center justify-center p-6 rounded-2xl border transition-all ${state.theme === 'light' ? 'border-gold bg-gold/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
+        >
+          <div className="w-12 h-12 rounded-full bg-[#6ab0db] border border-white/20 flex items-center justify-center mb-4">
+            <Sun className="text-white" size={20} />
+          </div>
+          <span className="font-medium text-ivory">Langit Cerah</span>
+        </button>
+      </div>
+
+      <button onClick={handleNext} className="w-full py-4 rounded-full bg-ivory text-midnight font-medium text-lg hover:bg-gold-light transition-colors">
+        Mulai
       </button>
     </motion.div>
   ];

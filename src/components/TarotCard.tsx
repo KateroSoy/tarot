@@ -3,6 +3,9 @@ import { motion } from 'motion/react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
+import { useApp } from '../context/AppContext';
+import { Sun } from 'lucide-react'; // Or a custom starburst
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -16,6 +19,9 @@ interface TarotCardProps {
 }
 
 export const TarotCard: React.FC<TarotCardProps> = ({ card, isFlipped = false, onClick, className, delay = 0 }) => {
+  const { state } = useApp();
+  const isLight = state.theme === 'light';
+
   return (
     <motion.div
       className={cn("relative w-48 h-80 cursor-pointer perspective-1000", className)}
@@ -31,13 +37,25 @@ export const TarotCard: React.FC<TarotCardProps> = ({ card, isFlipped = false, o
         transition={{ duration: 0.8, type: "spring", stiffness: 60, damping: 15 }}
       >
         {/* Back of card */}
-        <div className="absolute inset-0 backface-hidden rounded-2xl border border-white/10 overflow-hidden shadow-2xl bg-gradient-to-br from-slate-800 to-midnight">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30 mix-blend-overlay"></div>
-          <div className="absolute inset-2 border border-gold/30 rounded-xl flex items-center justify-center">
-             <div className="w-16 h-16 border-2 border-gold/40 rotate-45 flex items-center justify-center">
-                <div className="w-8 h-8 border border-gold/60 rounded-full"></div>
+        <div className={cn(
+          "absolute inset-0 backface-hidden rounded-2xl border overflow-hidden shadow-2xl flex items-center justify-center",
+          isLight ? "bg-white border-gold/40" : "bg-gradient-to-br from-slate-800 to-midnight border-white/10"
+        )}>
+          {!isLight && <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30 mix-blend-overlay"></div>}
+          
+          {isLight ? (
+             <div className="text-gold-light opacity-80">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M4.9 19.1l14.2-14.2" />
+                </svg>
              </div>
-          </div>
+          ) : (
+            <div className="absolute inset-2 border border-gold/30 rounded-xl flex items-center justify-center">
+               <div className="w-16 h-16 border-2 border-gold/40 rotate-45 flex items-center justify-center">
+                  <div className="w-8 h-8 border border-gold/60 rounded-full"></div>
+               </div>
+            </div>
+          )}
         </div>
 
         {/* Front of card */}

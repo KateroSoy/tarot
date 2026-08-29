@@ -8,14 +8,21 @@ type AppState = {
   journal: any[];
   streak: number;
   lastPullDate: string | null;
+  theme: 'dark' | 'light';
+  role: 'reader' | 'querent' | null;
+  isAuthenticated: boolean;
 };
 
 type AppContextType = {
   state: AppState;
-  completeOnboarding: (vibe: string, zodiac: string) => void;
+  completeOnboarding: (role: 'reader' | 'querent', vibe: string, zodiac: string) => void;
   unlockLifetime: () => void;
   addJournalEntry: (entry: any) => void;
   recordDailyPull: () => void;
+  toggleTheme: () => void;
+  setTheme: (theme: 'dark' | 'light') => void;
+  login: (code: string) => boolean;
+  logout: () => void;
 };
 
 const defaultState: AppState = {
@@ -26,7 +33,12 @@ const defaultState: AppState = {
   journal: [],
   streak: 0,
   lastPullDate: null,
+  theme: 'dark',
+  role: null,
+  isAuthenticated: false,
 };
+
+import { isValidLicense } from '../data/license';
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -38,10 +50,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     localStorage.setItem('tarot_app_state', JSON.stringify(state));
+    
+    if (state.theme === 'light') {
+      document.body.classList.add('theme-light');
+    } else {
+      document.body.classList.remove('theme-light');
+    }
   }, [state]);
 
-  const completeOnboarding = (vibe: string, zodiac: string) => {
-    setState(s => ({ ...s, hasCompletedOnboarding: true, vibe, zodiac }));
+  const completeOnboarding = (role: 'reader' | 'querent', vibe: string, zodiac: string) => {
+    setState(s => ({ ...s, hasCompletedOnboarding: true, role, vibe, zodiac }));
   };
 
   const unlockLifetime = () => {
@@ -69,8 +87,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const toggleTheme = () => {
+    setState(s => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }));
+  };
+
+  const setTheme = (theme: 'dark' | 'light') => {
+    setState(s => ({ ...s, theme }));
+  };
+
+  const login = (code: string) => {
+    if (isValidLicense(code)) {
+      setState(s => ({ ...s, isAuthenticated: true }));
+      return true;
+    }
+    return false;
+  };
+
+  const logout = () => {
+    setState(s => ({ ...s, isAuthenticated: false }));
+  };
+
   return (
-    <AppContext.Provider value={{ state, completeOnboarding, unlockLifetime, addJournalEntry, recordDailyPull }}>
+    <AppContext.Provider value={{ state, completeOnboarding, unlockLifetime, addJournalEntry, recordDailyPull, toggleTheme, setTheme, login, logout }}>
       {children}
     </AppContext.Provider>
   );
